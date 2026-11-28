@@ -1,4 +1,4 @@
-import { callAi } from "./claude";
+import { callAi } from "./ai";
 import { tools, runTool } from "./github";
 import type { Env } from "./index";
 
@@ -22,6 +22,7 @@ export async function answer(question: string, threadKey: string, env: Env): Pro
     // 上限の回では、ツールを使わずに、そこまでの調査で答えてもらう
     const res = await callAi(
       { system: SYSTEM_PROMPT, messages, tools, toolChoice: round === MAX_ROUNDS ? "none" : "auto" },
+      env.AI_PROVIDER,
       env.AI_API_KEY,
       env.AI_MODEL,
     );

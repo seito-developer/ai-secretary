@@ -1,4 +1,4 @@
-# AI秘書（Slack × GitHub × Claude）
+# AI秘書（Slack × GitHub × AI）
 
 Slackでメンションすると、GitHubのリポジトリを読んで質問に答えるAI秘書のボットです。
 YouTube「AIで秘書作ってみた」（セイト先生）で使っているコードです。
@@ -14,7 +14,7 @@ YouTube「AIで秘書作ってみた」（セイト先生）で使っている�
 ```
 Slack（メンション）
   → Cloudflare Worker（署名を確かめ、すぐに返事をして Queue に入れる）
-  → Queue のコンシューマ（Claude に GitHub を読む関数を使わせて回答を作る）
+  → Queue のコンシューマ（AI に GitHub を読む関数を使わせて回答を作る）
   → 元のメッセージのスレッドに返信
 ```
 
@@ -24,7 +24,8 @@ Slack（メンション）
 | `src/slack.ts` | 署名の確認と、スレッドへの返信 |
 | `src/github.ts` | リポジトリを読む6つの関数 |
 | `src/agent.ts` | AIに関数を使わせて、答えを作る（秘書のルール `SYSTEM_PROMPT` もここ） |
-| `src/claude.ts` | AIのAPIを呼ぶ |
+| `src/ai.ts` | AIのAPIを呼ぶ入口。`AI_PROVIDER` で会社を切り替える |
+| `src/providers/` | 各社のAPIの呼び方（`anthropic.ts`／`openai.ts`／`gemini.ts`） |
 
 ## 必要なもの
 
@@ -32,7 +33,7 @@ Slack（メンション）
 - Cloudflare のアカウント（Workers Paid プラン推奨。Freeプランは1回の処理で外部APIを呼べる回数が50回までのため）
 - Slack アプリ（Bot Token と Signing Secret。Bot Token Scopes は `app_mentions:read`・`chat:write`）
 - GitHub の Fine-grained token（秘書に読ませるリポジトリだけ、Contents と Pull requests を Read-only）
-- Anthropic の API キー
+- AI の API キー（Anthropic・OpenAI・Google Gemini のどれか1つ）
 - ボットを置く Slack のチャネルID
 
 作り方の詳しい手順は動画で解説しています。
@@ -63,6 +64,7 @@ npx wrangler queues create ai-secretary-qa
 | `GITHUB_REPO` | 秘書に読ませるリポジトリ（`<持ち主>/<リポジトリ名>`） |
 | `ALLOWED_CHANNEL_IDS` | ボットが反応してよいチャネルID（カンマ区切りで複数可） |
 | `kv_namespaces` の `id` | KV を作ったときに表示された `id` |
+| `AI_PROVIDER`・`AI_MODEL` | 使うAIの会社とモデル（下の表） |
 
 ```bash
 npm run typecheck
@@ -77,11 +79,22 @@ npm run deploy
 
 `examples/` に、架空の会社で作った見本があります（会社・金額・人物・リンクはすべて架空です）。
 
+## 使うAIを選ぶ
+
+`wrangler.toml` の `AI_PROVIDER` と `AI_MODEL` を書き換え、`AI_API_KEY` にその会社のAPIキーを登録します（`npx wrangler secret put AI_API_KEY`）。
+
+| 会社 | `AI_PROVIDER` | `AI_MODEL` の例 | APIキーの発行 |
+|---|---|---|---|
+| Anthropic（Claude） | `anthropic` | `claude-opus-5-5` | https://platform.claude.com |
+| OpenAI | `openai` | `gpt-6.2-astra` | https://platform.openai.com/api-keys |
+| Google（Gemini） | `gemini` | `gemini-4-hydrogen` | https://aistudio.google.com/api-keys |
+
+モデル名は各社で更新されるので、最新の名前は各社のドキュメントで確かめてください。Gemini の無料枠では使えないモデルや、混雑で一時的に断られることがあります（一時的なエラーは自動で2回まで呼び直します）。
+
 ## カスタマイズ
 
 - **答え方を変える**：`src/agent.ts` の `SYSTEM_PROMPT` に、ルールを日本語で1行足す
 - **できることを増やす**：Claude Code・Codex・Cursor などで直す。構成と直すときの決まりは `AGENTS.md` に書いてあります
-- **ほかのAIに変える**：`src/claude.ts` だけを差し替える
 
 ## ライセンス
 
