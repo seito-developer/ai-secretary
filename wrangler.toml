@@ -5,6 +5,8 @@ compatibility_date = "2026-11-01"
 [vars]
 GITHUB_REPO = "<owner>/<repo>"
 ALLOWED_CHANNEL_IDS = "C0XXXXXXX"
+# 使うAIの会社（anthropic / openai / gemini）とモデル
+AI_PROVIDER = "anthropic"
 AI_MODEL = "claude-opus-5-5"
 
 [[kv_namespaces]]

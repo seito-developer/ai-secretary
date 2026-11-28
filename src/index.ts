@@ -8,6 +8,7 @@ export interface Env {
   AI_API_KEY: string;
   GITHUB_REPO: string;
   ALLOWED_CHANNEL_IDS: string;
+  AI_PROVIDER: string;
   AI_MODEL: string;
   REQUESTS: KVNamespace;
   QUEUE: Queue<Job>;
