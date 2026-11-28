@@ -1,0 +1,21 @@
+name = "ai-secretary"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+GITHUB_REPO = "<owner>/<repo>"
+ALLOWED_CHANNEL_IDS = "C0XXXXXXX"
+AI_MODEL = "claude-opus-5-5"
+
+[[kv_namespaces]]
+binding = "REQUESTS"
+id = "<KVを作ったときに表示された id>"
+
+[[queues.producers]]
+binding = "QUEUE"
+queue = "ai-secretary-qa"
+
+[[queues.consumers]]
+queue = "ai-secretary-qa"
+max_batch_size = 1
+max_retries = 0
